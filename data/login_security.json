@@ -1,0 +1,13 @@
+{
+  "users": {
+    "manager1@platform.com": {
+      "failed_attempts": 0,
+      "locked_until": null,
+      "last_success_at": "2026-03-25T19:48:46.061497Z"
+    },
+    "manager1@platform.commanager1@platform.com": {
+      "failed_attempts": 1,
+      "last_failed_at": "2026-03-25T19:48:28.748142Z"
+    }
+  }
+}

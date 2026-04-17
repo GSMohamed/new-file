@@ -1,0 +1,255 @@
+{
+    "confirmed_rules": {
+        "metrics": {
+            "UnitPrice": "Currency",
+            "Price": "Currency",
+            "Sales": "Currency",
+            "Profit": "Currency",
+            "Quantity": "Metric",
+            "Discount": "Metric",
+            "Purchase Amount (Usd)": "Currency",
+            "Previous Purchases": "Metric",
+            "Culmen Length Mm": "Metric",
+            "Culmen Depth Mm": "Metric",
+            "Flipper Length Mm": "Metric",
+            "Body Mass G": "Metric",
+            "Age": {
+                "type": "Metric",
+                "aggregation": "Average"
+            },
+            "Review Rating": {
+                "type": "Metric",
+                "aggregation": "Average"
+            }
+        },
+        "concepts": {
+            "date": "Time Dimension",
+            "datetime": "Time Dimension",
+            "date_Year": "Time Dimension",
+            "date_Month": "Time Dimension",
+            "datetime_Year": "Time Dimension",
+            "datetime_Month": "Time Dimension",
+            "OrderDetailID": "Identifier",
+            "OrderID": "Identifier",
+            "OrderDate": "Time Dimension",
+            "DueDate": "Time Dimension",
+            "ShipDate": "Time Dimension",
+            "StatusID": "Identifier",
+            "CustomerID": "Identifier",
+            "SalesPersonID": "Identifier",
+            "TerritoryID": "Identifier",
+            "ProductID": "Identifier",
+            "Date": "Time Dimension",
+            "id": "Identifier",
+            "Region": "Category",
+            "Row ID": "Ignore",
+            "Order ID": "Identifier",
+            "Order Date": "Time Dimension",
+            "Ship Date": "Time Dimension",
+            "City": "Category",
+            "State": "Category",
+            "Segment": "Category",
+            "Customer Name": "Category",
+            "Product ID": "Identifier",
+            "Category": "Category",
+            "Sub-Category": "Category",
+            "Product Name": "Category",
+            "Postal Code": "Category",
+            "Gender": "Category",
+            "Item Purchased": "Category",
+            "Location": "Category",
+            "Size": "Category",
+            "Color": "Category",
+            "Season": "Category",
+            "Subscription Status": "Category",
+            "Payment Method": "Category",
+            "Shipping Type": "Category",
+            "Preferred Payment Method": "Category",
+            "Promo Code Used": "Category",
+            "Frequency Of Purchases": "Category",
+            "Island": "Category",
+            "Sex": "Category",
+            "Species": "Category",
+            "Year (Canonical)": "Category",
+            "Customer Id": "Identifier",
+            "Customer ID": "Identifier"
+        }
+    },
+    "user_suggestions": {},
+    "conflicts": {},
+    "file_fingerprints": {
+        "ffefb228d859d3b6aa9db9371a7c8680": {
+            "metrics": [
+                "Sales",
+                "Row ID",
+                "Postal Code",
+                "Quantity",
+                "Discount",
+                "Profit",
+                "Year (Canonical)"
+            ],
+            "rows": 9994,
+            "timestamp": "2026-01-01 22:06:25.470473"
+        },
+        "410b81a4e850a74463166e55b478fab8": {
+            "metrics": [
+                "Average_Salary",
+                "Years_Experience",
+                "AI_Exposure_Index",
+                "Tech_Growth_Factor",
+                "Automation_Probability_2030",
+                "Skill_1",
+                "Skill_2",
+                "Skill_3",
+                "Skill_4",
+                "Skill_5",
+                "Skill_6",
+                "Skill_7",
+                "Skill_8",
+                "Skill_9",
+                "Skill_10"
+            ],
+            "rows": 3000,
+            "timestamp": "2026-01-06 19:44:58.866252"
+        },
+        "6633bfbf9fa4753f2f2b633ec4078190": {
+            "metrics": [
+                "Customer Id",
+                "Age",
+                "Purchase Amount (Usd)",
+                "Review Rating",
+                "Previous Purchases"
+            ],
+            "rows": 3900,
+            "timestamp": "2026-01-07 00:16:12.421805"
+        },
+        "367651ebe783fe9cfabeec8b238b41e6": {
+            "metrics": [
+                "Accident Date",
+                "Day Of Week",
+                "Latitude",
+                "Longitude",
+                "Number Of Casualties",
+                "Number Of Vehicles",
+                "Time"
+            ],
+            "rows": 307971,
+            "timestamp": "2026-01-07 14:00:59.446514"
+        },
+        "dbd183d20396a41f1df4311b73ed17b7": {
+            "metrics": [
+                "Culmen Length Mm",
+                "Culmen Depth Mm",
+                "Flipper Length Mm",
+                "Body Mass G"
+            ],
+            "rows": 344,
+            "timestamp": "2026-01-07 14:28:52.173618"
+        },
+        "1cc66b5ea648f8a06c17154760c2dc89": {
+            "metrics": [
+                "Rank",
+                "2022 Population",
+                "2020 Population",
+                "2015 Population",
+                "2010 Population",
+                "2000 Population",
+                "1990 Population",
+                "1980 Population",
+                "1970 Population",
+                "Area Km",
+                "Density Per Km",
+                "Growth Rate",
+                "World Population Percentage"
+            ],
+            "rows": 234,
+            "timestamp": "2026-01-07 23:34:18.677430"
+        },
+        "b4ccee8d9361bb2eadafceadcb72d3b9": {
+            "metrics": [
+                "Talent",
+                "Infrastructure",
+                "Operating Environment",
+                "Research",
+                "Development",
+                "Government Strategy",
+                "Commercial",
+                "Total Score"
+            ],
+            "rows": 62,
+            "timestamp": "2026-01-08 00:13:58.825391"
+        },
+        "bcd21543948d25365b982de8e2ed40e1": {
+            "metrics": [
+                "Inches",
+                "Ram",
+                "Weight",
+                "Price Euros",
+                "Screenw",
+                "Screenh",
+                "Cpu Freq",
+                "Primarystorage",
+                "Secondarystorage"
+            ],
+            "rows": 1275,
+            "timestamp": "2026-01-12 21:28:17.096909"
+        },
+        "cf855bbe67da038f5029944fad4ad144": {
+            "metrics": [
+                "Unit Price",
+                "Quantity",
+                "Tax 5",
+                "Total",
+                "Cogs",
+                "Gross Margin Percentage",
+                "Gross Income",
+                "Rating"
+            ],
+            "rows": 1000,
+            "timestamp": "2026-01-12 21:47:59.847546"
+        }
+    },
+    "synonym_map": {
+        "revenue": [
+            "sales",
+            "income",
+            "amount",
+            "total_val",
+            "price"
+        ],
+        "cost": [
+            "cost",
+            "expense",
+            "budget",
+            "spend"
+        ],
+        "profit": [
+            "profit",
+            "margin",
+            "gain",
+            "earnings"
+        ],
+        "quantity": [
+            "qty",
+            "quantity",
+            "count",
+            "volume",
+            "units"
+        ],
+        "date": [
+            "date",
+            "time",
+            "day",
+            "year",
+            "month"
+        ]
+    },
+    "auto_trained_files": [
+        "3900_chunk_0",
+        "3900_chunk_15",
+        "3705_chunk_0",
+        "3705_chunk_15",
+        "9994_chunk_20",
+        "9495_chunk_20"
+    ]
+}

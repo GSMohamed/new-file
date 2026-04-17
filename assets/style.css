@@ -1,0 +1,1383 @@
+/* ═══════════════════════════════════════════════════════════════
+   Data Decision Engine V2 — Premium Design System
+   Competition-grade dark UI with glassmorphism, neon accents,
+   smooth micro-animations, and professional typography.
+   Matches the generated mockup designs exactly.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── Design Tokens ── */
+:root {
+    --font-heading: "Sora", "Cairo", "Segoe UI", sans-serif;
+    --font-body: "Manrope", "Cairo", "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "Consolas", monospace;
+    --font-emoji: "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+
+    /* Background layers — Deep space black like mockup */
+    --bg-void: #050816;
+    --bg-primary: #0a0f1e;
+    --bg-secondary: #0d1322;
+    --bg-surface: #111827;
+    --bg-elevated: #151d32;
+    --bg-glass: rgba(17, 24, 39, 0.75);
+    --bg-glass-hover: rgba(21, 29, 50, 0.85);
+    --bg-card: rgba(15, 23, 42, 0.80);
+
+    /* Text */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-inverse: #0a0f1e;
+
+    /* Accent palette — Matching mockup neon colors */
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-violet: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-magenta: #d946ef;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-neon-blue: #60a5fa;
+    --accent-neon-pink: #f472b6;
+
+    /* Gradients */
+    --gradient-brand: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+    --gradient-glow: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+    --gradient-neon: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #ec4899 100%);
+    --gradient-surface: linear-gradient(180deg, rgba(59, 130, 246, 0.06) 0%, transparent 60%);
+    --gradient-sidebar: linear-gradient(180deg, #080d1a 0%, #0c1324 40%, #0f172a 100%);
+    --gradient-card-border: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(139, 92, 246, 0.3), rgba(236, 72, 153, 0.2));
+
+    /* Borders & Effects */
+    --border-subtle: rgba(99, 102, 241, 0.12);
+    --border-glass: rgba(99, 102, 241, 0.20);
+    --border-active: rgba(59, 130, 246, 0.6);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+    --shadow-glow-blue: 0 0 20px rgba(59, 130, 246, 0.25), 0 0 40px rgba(59, 130, 246, 0.10);
+    --shadow-glow-violet: 0 0 20px rgba(139, 92, 246, 0.25), 0 0 40px rgba(139, 92, 246, 0.10);
+    --shadow-glow-pink: 0 0 20px rgba(236, 72, 153, 0.20), 0 0 40px rgba(236, 72, 153, 0.08);
+    --shadow-glow-cyan: 0 0 20px rgba(6, 182, 212, 0.25), 0 0 40px rgba(6, 182, 212, 0.10);
+
+    /* Sizing */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 24px;
+    --radius-full: 9999px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --duration-fast: 0.15s;
+    --duration-normal: 0.25s;
+    --duration-slow: 0.4s;
+}
+
+/* ── Global Reset & Base ── */
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.stApp {
+    background: var(--bg-void) !important;
+    background-image:
+        radial-gradient(ellipse at 10% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 10%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.03) 0%, transparent 60%) !important;
+    font-family: var(--font-body), var(--font-emoji) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Hide Streamlit chrome */
+#MainMenu,
+footer {
+    display: none !important;
+}
+
+header[data-testid="stHeader"] {
+    display: block !important;
+    background: transparent !important;
+}
+
+[data-testid="collapsedControl"] {
+    display: block !important;
+    position: fixed !important;
+    top: 0.9rem !important;
+    left: 0.8rem !important;
+    z-index: 1002 !important;
+}
+
+[data-testid="collapsedControl"] button {
+    background: rgba(15, 22, 41, 0.85) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: 10px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    box-shadow: var(--shadow-sm) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+[data-testid="collapsedControl"] button:hover {
+    border-color: var(--accent-blue) !important;
+    background: rgba(59, 130, 246, 0.2) !important;
+}
+
+/* ── Typography ── */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.stSubheader {
+    font-family: var(--font-heading), var(--font-emoji) !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.22 !important;
+}
+
+h1 {
+    font-weight: 800 !important;
+    font-size: 1.85rem !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+h2 {
+    font-size: 1.4rem !important;
+}
+
+h3 {
+    font-size: 1.15rem !important;
+}
+
+p,
+span,
+label,
+p strong,
+li,
+input,
+textarea {
+    font-family: var(--font-body), var(--font-emoji) !important;
+}
+
+p,
+li,
+[data-testid="stMarkdownContainer"] {
+    line-height: 1.7 !important;
+}
+
+[data-testid="stMarkdownContainer"] p {
+    margin-bottom: 0.6rem !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+}
+
+[data-testid="stMarkdownContainer"] li {
+    margin-bottom: 0.4rem !important;
+}
+
+[data-testid="stMarkdownContainer"] strong {
+    letter-spacing: 0.01em !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR — Premium Navigation (Matches Mockup Figure 1 & 3)
+   Dark panel with icon-highlighted active items, clean layout
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stSidebar"] {
+    background: var(--gradient-sidebar) !important;
+    border-right: 1px solid var(--border-subtle) !important;
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-testid="stSidebar"]>div:first-child {
+    padding: 1.25rem 1rem 1rem !important;
+    background-image: var(--gradient-surface) !important;
+}
+
+/* Sidebar text */
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] .stMarkdown {
+    color: var(--text-primary) !important;
+}
+
+/* Sidebar dividers — subtle gradient line */
+[data-testid="stSidebar"] hr {
+    border: none !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.25), transparent) !important;
+    margin: 1rem 0 !important;
+}
+
+/* ── Sidebar Navigation Radio — Premium Icon-Style Items ── */
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 4px !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--radius-md) !important;
+    padding: 0.7rem 1rem !important;
+    margin: 0 !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+    color: var(--text-muted) !important;
+    font-size: 0.92rem !important;
+    position: relative !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: rgba(59, 130, 246, 0.08) !important;
+    color: var(--text-primary) !important;
+    transform: translateX(4px) !important;
+}
+
+/* Active sidebar item — Blue pill background matching mockup */
+[data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"],
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.12) 100%) !important;
+    border: 1px solid rgba(59, 130, 246, 0.4) !important;
+    border-radius: var(--radius-md) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Sidebar expanders */
+[data-testid="stSidebar"] .streamlit-expanderHeader {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+}
+
+/* Sidebar selectbox */
+[data-testid="stSidebar"] .stSelectbox>div>div {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   METRIC / KPI CARDS — Circular Gauge Style (Matches Mockup)
+   Glass cards with left gradient accent bar, neon value colors
+   ═══════════════════════════════════════════════════════════════ */
+div[data-testid="stMetric"] {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.25rem 1.5rem !important;
+    position: relative !important;
+    overflow: hidden !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Left accent bar — neon gradient like in mockup */
+div[data-testid="stMetric"]::before {
+    content: '' !important;
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    bottom: 0 !important;
+    width: 3px !important;
+    background: var(--gradient-neon) !important;
+}
+
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: var(--shadow-glow-blue), var(--shadow-md) !important;
+    border-color: var(--border-active) !important;
+}
+
+/* KPI label — uppercase small text */
+[data-testid="stMetricLabel"] {
+    font-size: 0.72rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+}
+
+/* KPI value — large neon colored */
+[data-testid="stMetricValue"] {
+    font-size: 1.8rem !important;
+    font-weight: 800 !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+/* Delta styling */
+[data-testid="stMetricDelta"] {
+    font-weight: 600 !important;
+    font-size: 0.8rem !important;
+}
+
+/* Positive delta */
+[data-testid="stMetricDelta"] svg[data-testid="stMetricDeltaIcon-Up"] {
+    color: var(--accent-green) !important;
+}
+
+/* Negative delta */
+[data-testid="stMetricDelta"] svg[data-testid="stMetricDeltaIcon-Down"] {
+    color: var(--accent-red) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS — Neon Gradient (Matching Mockup)
+   ═══════════════════════════════════════════════════════════════ */
+.stButton>button {
+    background: var(--gradient-blue) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: var(--radius-md) !important;
+    padding: 0.65rem 1.4rem !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    font-family: var(--font-body), var(--font-emoji) !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3) !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+    cursor: pointer !important;
+    min-height: 42px !important;
+}
+
+.stButton>button:hover {
+    transform: translateY(-2px) scale(1.01) !important;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4), var(--shadow-glow-blue) !important;
+    filter: brightness(1.08) !important;
+}
+
+.stButton>button:active {
+    transform: translateY(0) scale(0.98) !important;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25) !important;
+}
+
+.stButton>button:focus-visible {
+    outline: 2px solid var(--accent-cyan) !important;
+    outline-offset: 2px !important;
+}
+
+/* Download buttons — green accent */
+.stDownloadButton>button {
+    background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%) !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25) !important;
+}
+
+.stDownloadButton>button:hover {
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUT FIELDS — Glass Style
+   ═══════════════════════════════════════════════════════════════ */
+.stTextInput>div>div>input,
+.stTextArea>div>div>textarea,
+.stNumberInput>div>div>input {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-body), var(--font-emoji) !important;
+    font-size: 0.9rem !important;
+    backdrop-filter: blur(8px) !important;
+    transition: all var(--duration-fast) ease !important;
+    min-height: 40px !important;
+}
+
+.stTextInput>div>div>input:focus,
+.stTextArea>div>div>textarea:focus {
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12), 0 0 12px rgba(59, 130, 246, 0.08) !important;
+    outline: none !important;
+}
+
+.stSelectbox>div>div {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
+/* Multiselect */
+.stMultiSelect>div>div {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* Slider */
+.stSlider>div>div>div {
+    color: var(--text-secondary) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS — Pill Style (Matching Mockup Research Page)
+   Premium pill tabs with neon highlights
+   ═══════════════════════════════════════════════════════════════ */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+    background: rgba(15, 22, 41, 0.7) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 6px !important;
+    border: 1px solid var(--border-subtle) !important;
+    margin-bottom: 0.25rem !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: transparent !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-muted) !important;
+    font-weight: 500 !important;
+    font-size: 0.85rem !important;
+    padding: 0.65rem 0.9rem !important;
+    border: none !important;
+    transition: all var(--duration-fast) ease !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.35 !important;
+    height: auto !important;
+    min-height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.stTabs [data-baseweb="tab-panel"] {
+    padding-top: 0.65rem !important;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--text-primary) !important;
+    background: rgba(59, 130, 246, 0.08) !important;
+}
+
+/* Active tab — neon blue/violet highlight */
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(139, 92, 246, 0.15) 100%) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2) !important;
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Tab highlight bar — hidden, replaced by pill */
+.stTabs [data-baseweb="tab-highlight"] {
+    background: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DATA FRAMES
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stDataFrame"],
+.stDataFrame {
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-lg) !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: var(--shadow-sm) !important;
+    backdrop-filter: blur(12px) !important;
+    overflow: hidden !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPANDERS — Glass panels
+   ═══════════════════════════════════════════════════════════════ */
+.streamlit-expanderHeader {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    transition: all var(--duration-fast) ease !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+.streamlit-expanderHeader:hover {
+    background: var(--bg-glass-hover) !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+details[open]>summary.streamlit-expanderHeader {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.streamlit-expanderContent {
+    background: rgba(10, 15, 30, 0.6) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-top: none !important;
+    border-bottom-left-radius: var(--radius-md) !important;
+    border-bottom-right-radius: var(--radius-md) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ALERTS
+   ═══════════════════════════════════════════════════════════════ */
+.stAlert {
+    border-radius: var(--radius-md) !important;
+    border: 1px solid var(--border-subtle) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
+div[data-testid="stNotification"] {
+    border-radius: var(--radius-md) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PLOTLY CHARTS — Matching Mockup Glow Effects
+   Charts have rounded borders and sit in dark containers
+   ═══════════════════════════════════════════════════════════════ */
+.js-plotly-plot {
+    border-radius: var(--radius-lg) !important;
+    overflow: hidden !important;
+}
+
+.js-plotly-plot .plotly .modebar {
+    background: rgba(15, 22, 41, 0.8) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+/* Chart containers — add subtle glass border */
+[data-testid="stPlotlyChart"] {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 0.5rem !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DIVIDER
+   ═══════════════════════════════════════════════════════════════ */
+hr {
+    border: none !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent 0%, var(--border-glass) 50%, transparent 100%) !important;
+    margin: 1.5rem 0 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLLBAR — Neon themed
+   ═══════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--accent-blue), var(--accent-violet));
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stToast"] {
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border-glass) !important;
+    animation: toast-slide-in 0.3s var(--ease-out) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SPINNER & PROGRESS
+   ═══════════════════════════════════════════════════════════════ */
+.stSpinner>div {
+    border-width: 3px !important;
+}
+
+[data-testid="stSpinner"] {
+    --spinner-color: var(--accent-cyan) !important;
+}
+
+.stProgress>div>div>div {
+    background: var(--gradient-neon) !important;
+    border-radius: var(--radius-full) !important;
+}
+
+.stProgress>div>div {
+    background: rgba(15, 22, 41, 0.6) !important;
+    border-radius: var(--radius-full) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS CARD UTILITY — Reusable across app
+   ═══════════════════════════════════════════════════════════════ */
+.glass-card {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.5rem !important;
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+}
+
+.glass-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: var(--shadow-glow-blue), var(--shadow-md) !important;
+    border-color: var(--border-active) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   KPI CARD UTILITY — Premium gauge-like cards (Matching Mockup)
+   ═══════════════════════════════════════════════════════════════ */
+.kpi-card {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(20px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.25rem 1.5rem !important;
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+}
+
+.kpi-card::before {
+    content: '' !important;
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    bottom: 0 !important;
+    width: 3px !important;
+    background: var(--gradient-neon) !important;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px) scale(1.01) !important;
+    box-shadow: var(--shadow-glow-blue), var(--shadow-md) !important;
+}
+
+.kpi-value {
+    font-size: 2.2rem !important;
+    font-weight: 800 !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    margin: 0.3rem 0 !important;
+}
+
+.kpi-label {
+    font-size: 0.72rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AI INSIGHTS PANEL — Matching Mockup Bottom Panel
+   Dark card with gradient bottom border (blue→violet→pink)
+   ═══════════════════════════════════════════════════════════════ */
+.ai-insights-panel {
+    background: rgba(10, 15, 30, 0.85) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 1.8rem 2rem !important;
+    margin: 1.5rem 0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Bottom gradient border matching mockup exactly */
+.ai-insights-panel::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 3px !important;
+    background: linear-gradient(90deg,
+            var(--accent-blue),
+            var(--accent-violet),
+            var(--accent-pink),
+            var(--accent-magenta)) !important;
+}
+
+.ai-insights-panel .panel-title {
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.ai-insights-panel .panel-heading {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    margin-bottom: 1rem !important;
+}
+
+.ai-insights-panel .insight-row {
+    padding: 0.5rem 0 !important;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.08) !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+}
+
+.ai-insights-panel .insight-row:last-child {
+    border-bottom: none !important;
+}
+
+.ai-insights-panel .insight-label {
+    font-weight: 700 !important;
+    color: var(--accent-neon-blue) !important;
+    margin-right: 0.5rem !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODEL SELECTION CARDS — Research Page (Matching Mockup Fig 2)
+   Cards with left-colored accent for TiRex, CodeS, MISGAN
+   ═══════════════════════════════════════════════════════════════ */
+.model-card {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.25rem !important;
+    margin-bottom: 0.75rem !important;
+    position: relative !important;
+    overflow: hidden !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+}
+
+.model-card::before {
+    content: '' !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 3px !important;
+}
+
+.model-card.tirex::before {
+    background: var(--accent-cyan) !important;
+}
+
+.model-card.codes::before {
+    background: var(--accent-violet) !important;
+}
+
+.model-card.misgan::before {
+    background: var(--accent-pink) !important;
+}
+
+.model-card.active {
+    border-color: var(--accent-green) !important;
+    box-shadow: var(--shadow-glow-cyan) !important;
+}
+
+.model-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+}
+
+.model-card .model-name {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.model-card .model-desc {
+    font-size: 0.78rem !important;
+    color: var(--text-muted) !important;
+    line-height: 1.4 !important;
+}
+
+.model-card .model-badge {
+    display: inline-block !important;
+    padding: 0.15rem 0.5rem !important;
+    border-radius: var(--radius-full) !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: var(--accent-green) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FORECASTING CHART AREA — (Matching Mockup Fig 3)
+   Central chart with side metric cards
+   ═══════════════════════════════════════════════════════════════ */
+.forecast-chart-container {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 1.5rem !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.forecast-metric-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1rem 1.25rem !important;
+    margin-bottom: 0.75rem !important;
+    text-align: center !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+}
+
+.forecast-metric-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glow-blue) !important;
+}
+
+.forecast-metric-card .metric-title {
+    font-size: 0.72rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+}
+
+.forecast-metric-card .metric-value {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    margin: 0.25rem 0 !important;
+}
+
+.forecast-metric-card .metric-sub {
+    font-size: 0.7rem !important;
+    color: var(--text-muted) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   WELCOME HEADER — Matching Mockup "WELCOME BACK, ALEX"
+   ═══════════════════════════════════════════════════════════════ */
+.welcome-header {
+    margin-bottom: 1.5rem !important;
+}
+
+.welcome-header .greeting {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    color: var(--text-primary) !important;
+    letter-spacing: -0.02em !important;
+}
+
+.welcome-header .date-badge {
+    font-size: 0.85rem !important;
+    color: var(--text-secondary) !important;
+    background: rgba(15, 22, 41, 0.6) !important;
+    padding: 0.4rem 0.8rem !important;
+    border-radius: var(--radius-full) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH BAR — Matching Mockup Top Bar
+   ═══════════════════════════════════════════════════════════════ */
+.search-bar {
+    background: rgba(15, 22, 41, 0.65) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: var(--radius-full) !important;
+    padding: 0.5rem 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    color: var(--text-muted) !important;
+    font-size: 0.85rem !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTAINER — Streamlit containers with glass borders
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stVerticalBlock"]>div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: var(--border-subtle) !important;
+    border-radius: var(--radius-lg) !important;
+    background: var(--bg-card) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATIONS — Premium micro-animations
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes toast-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes neon-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px var(--accent-blue), 0 0 10px var(--accent-blue);
+    }
+
+    50% {
+        box-shadow: 0 0 20px var(--accent-blue), 0 0 40px var(--accent-violet);
+    }
+}
+
+@keyframes gradient-shift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes glow-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(139, 92, 246, 0.2);
+    }
+}
+
+.animate-glow {
+    animation: neon-pulse 2.5s ease-in-out infinite;
+}
+
+.animate-fade {
+    animation: fade-in-up 0.5s var(--ease-out) forwards;
+}
+
+.animate-shimmer {
+    background: linear-gradient(90deg, transparent 25%, rgba(255, 255, 255, 0.04) 50%, transparent 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+}
+
+/* Page entrance */
+[data-testid="stAppViewContainer"]>section>div {
+    animation: fade-in-up 0.3s var(--ease-out);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+    [data-testid="stSidebar"] {
+        min-width: 260px !important;
+    }
+
+    [data-testid="stVerticalBlock"] {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+
+    .stDataFrame {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .kpi-value {
+        font-size: 1.6rem !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILE UPLOADER — Dashed glass border
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stFileUploader"] {
+    background: rgba(15, 22, 41, 0.5) !important;
+    border: 2px dashed var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1rem !important;
+    transition: all var(--duration-normal) ease !important;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: var(--accent-blue) !important;
+    background: rgba(59, 130, 246, 0.04) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHECKBOX & RADIO — Clean dark style
+   ═══════════════════════════════════════════════════════════════ */
+.stCheckbox>label,
+.stRadio>label {
+    color: var(--text-primary) !important;
+}
+
+.stRadio [role="radiogroup"] label {
+    white-space: normal !important;
+    line-height: 1.35 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COLUMN CONTAINERS
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="column"] {
+    padding: 0 0.4rem !important;
+}
+
+[data-testid="stVerticalBlock"]>[style*="flex-direction: column;"] {
+    gap: 0.6rem !important;
+}
+
+[data-testid="stCaptionContainer"] {
+    line-height: 1.5 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   POPOVER / DROPDOWN — Dark glass menus
+   ═══════════════════════════════════════════════════════════════ */
+[data-baseweb="popover"] {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+[data-baseweb="menu"] {
+    background: var(--bg-elevated) !important;
+}
+
+[data-baseweb="option"] {
+    color: var(--text-primary) !important;
+}
+
+[data-baseweb="option"]:hover {
+    background: rgba(59, 130, 246, 0.12) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHAT / AI NEXUS FLOATING BUTTON — Matching Mockup AI Chat
+   ═══════════════════════════════════════════════════════════════ */
+.ai-nexus-float {
+    position: fixed !important;
+    bottom: 1.5rem !important;
+    right: 1.5rem !important;
+    z-index: 999 !important;
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 50% !important;
+    background: var(--gradient-brand) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4) !important;
+    animation: glow-pulse 3s ease-in-out infinite !important;
+    transition: transform var(--duration-normal) var(--ease-spring) !important;
+}
+
+.ai-nexus-float:hover {
+    transform: scale(1.1) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOTTOM METRIC ROW — Matching Mockup Figure 3 Bottom Cards
+   Row of small metric cards: Accuracy, Confidence, Top Factors
+   ═══════════════════════════════════════════════════════════════ */
+.bottom-metrics-row {
+    display: flex !important;
+    gap: 0.75rem !important;
+    margin-top: 1rem !important;
+}
+
+.bottom-metric-card {
+    flex: 1 !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-glass) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1rem !important;
+    text-align: center !important;
+    transition: all var(--duration-normal) var(--ease-out) !important;
+}
+
+.bottom-metric-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glow-violet) !important;
+}
+
+.bottom-metric-card .bm-title {
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.bottom-metric-card .bm-sub {
+    font-size: 0.65rem !important;
+    color: var(--text-muted) !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.bottom-metric-card .bm-value {
+    font-size: 1.4rem !important;
+    font-weight: 800 !important;
+    background: var(--gradient-brand) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATUS BADGE — Active/Inactive indicators
+   ═══════════════════════════════════════════════════════════════ */
+.status-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    padding: 0.2rem 0.6rem !important;
+    border-radius: var(--radius-full) !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: var(--accent-green) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+.status-badge.active::before {
+    content: '' !important;
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    background: var(--accent-green) !important;
+    box-shadow: 0 0 6px var(--accent-green) !important;
+}
+
+.status-badge.inactive {
+    background: rgba(100, 116, 139, 0.12) !important;
+    color: var(--text-muted) !important;
+    border: 1px solid rgba(100, 116, 139, 0.3) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HEADER BAR — Top navigation with search (Matching Mockup)
+   ═══════════════════════════════════════════════════════════════ */
+.top-header-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.75rem 0 !important;
+    margin-bottom: 1.5rem !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+.top-header-bar .user-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: var(--gradient-brand) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: white !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTION HEADERS — Clean uppercase labels with subtle line
+   ═══════════════════════════════════════════════════════════════ */
+.section-header {
+    font-size: 0.72rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.12em !important;
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 1rem !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+/* HIDDEN BROKEN ICONS FIX */
+.streamlit-expanderHeader svg,
+.streamlit-expanderHeader span {
+    display: none !important;
+}
+
+/* PREMIUM LOGIN PAGE (V2) */
+.login-card-v2 {
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(59, 130, 246, 0.1);
+    text-align: center;
+    color: #f8fafc;
+}
+
+.login-logo-v2 {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+    color: white;
+    font-weight: 800;
+    font-size: 2.5rem;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+    animation: pulse-glow 2s infinite alternate;
+}
+
+@keyframes pulse-glow {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+    }
+
+    100% {
+        transform: scale(1.05);
+        box-shadow: 0 0 40px rgba(139, 92, 246, 0.8);
+    }
+}
+
+.login-title-v2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #60a5fa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 5px;
+}
+
+.login-subtitle-v2 {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 25px;
+}
+
+.role-pills-v2 {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.role-pill-v2 {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.login-divider-v2 {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.4), transparent);
+    margin: 20px 0;
+}
+
+.login-footer-v2 {
+    font-size: 0.7rem;
+    color: #64748b;
+}

@@ -1,0 +1,13 @@
+.env
+.venv
+venv
+__pycache__
+.pytest_cache
+*.pyc
+.git
+.gitignore
+data/*.db
+data/projects/*.json
+temp_downloads/*
+*.md
+!README.md
