@@ -1,4 +1,4 @@
-# Environment and secrets
+﻿# Environment and secrets
 .env
 *.env
 !.env.example
@@ -39,3 +39,11 @@ htmlcov/
 # Temp
 temp_downloads/
 *.log
+
+# Frontend & Local Tools
+node_modules/
+.temp/
+data/uploads/
+python-installer.exe
+ECC-main(Repo for Saving Costs in AI)/
+

@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $projectRoot
 
-$localPythonExe = Join-Path $projectRoot ".python312\tools\python.exe"
+$localPythonExe = Join-Path $projectRoot ".python312\python.exe"
 $venvPython = Join-Path $projectRoot ".venv_d\Scripts\python.exe"
 
 $localDirs = @(

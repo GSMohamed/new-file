@@ -3,11 +3,34 @@
     "manager1@platform.com": {
       "failed_attempts": 0,
       "locked_until": null,
-      "last_success_at": "2026-03-25T19:48:46.061497Z"
+      "last_success_at": "2026-08-02T19:26:06.516645Z"
     },
     "manager1@platform.commanager1@platform.com": {
       "failed_attempts": 1,
       "last_failed_at": "2026-03-25T19:48:28.748142Z"
+    },
+    "admin@test.com": {
+      "failed_attempts": 6,
+      "last_failed_at": "2026-07-07T11:54:34.493836Z",
+      "locked_until": "2026-07-07T12:09:34.493836Z"
+    },
+    "admin@dde.com": {
+      "failed_attempts": 1,
+      "last_failed_at": "2026-07-07T11:38:21.653384Z"
+    },
+    "analyst1@platform.com": {
+      "failed_attempts": 0,
+      "locked_until": null,
+      "last_success_at": "2026-07-10T18:15:08.954924Z"
+    },
+    "employee1@platform.com": {
+      "failed_attempts": 0,
+      "locked_until": null,
+      "last_success_at": "2026-07-08T07:44:21.002880Z"
+    },
+    "manager@analyzer.com": {
+      "failed_attempts": 1,
+      "last_failed_at": "2026-08-02T19:17:55.399544Z"
     }
   }
 }

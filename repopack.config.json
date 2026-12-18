@@ -1,0 +1,34 @@
+{
+    "include": [
+        "app.py",
+        "modules/**/*.py",
+        "requirements.txt",
+        "dde.py",
+        "assets/style.css",
+        "assets/login.html",
+        ".env.example",
+        "Dockerfile",
+        "PLATFORM_OVERVIEW.md",
+        "PLATFORM_SUMMARY.md"
+    ],
+    "ignore": [
+        "app_old.py",
+        "app_refactor_broken_*.py",
+        "fix_app.py",
+        "temp.py",
+        "error.txt",
+        "output.txt",
+        "repopack-output.txt",
+        "New Text Document.txt",
+        "python-installer.exe",
+        ".pip-cache/**",
+        ".hf-home/**",
+        "vllm-main/**",
+        "tirex-main/**",
+        "misgan-master/**",
+        "codes-main/**",
+        "run_on_d.ps1",
+        "setup_on_d.ps1",
+        "**/.*"
+    ]
+}

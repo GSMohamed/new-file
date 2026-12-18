@@ -5,9 +5,8 @@ Set-Location $projectRoot
 
 $venvDir = Join-Path $projectRoot ".venv_d"
 $localPythonDir = Join-Path $projectRoot ".python312"
-$localPythonExe = Join-Path $localPythonDir "tools\python.exe"
-$nugetPackagePath = Join-Path $localPythonDir "python.nupkg"
-$nugetZipPath = Join-Path $localPythonDir "python.zip"
+$installerPath = Join-Path $projectRoot "python-installer.exe"
+$localPythonExe = Join-Path $localPythonDir "python.exe"
 
 function Ensure-LocalPython {
     if (Test-Path $localPythonExe) {
@@ -19,19 +18,25 @@ function Ensure-LocalPython {
         New-Item -ItemType Directory -Path $localPythonDir | Out-Null
     }
 
-    if (-not (Test-Path $nugetPackagePath)) {
-        $url = "https://www.nuget.org/api/v2/package/python/3.12.10"
-        Write-Host "Downloading Python package from: $url"
-        Invoke-WebRequest -Uri $url -OutFile $nugetPackagePath
+    if (-not (Test-Path $installerPath)) {
+        $url = "https://www.python.org/ftp/python/3.12.4/python-3.12.4-amd64.exe"
+        Write-Host "Downloading Python installer from: $url"
+        Invoke-WebRequest -Uri $url -OutFile $installerPath
     }
 
-    Copy-Item $nugetPackagePath $nugetZipPath -Force
-    Expand-Archive -Path $nugetZipPath -DestinationPath $localPythonDir -Force
-
-    if (-not (Test-Path $localPythonExe)) {
-        throw "Local Python installation failed. Missing: $localPythonExe"
+    Write-Host "Running Python installer silently..."
+    $process = Start-Process -FilePath $installerPath -ArgumentList "/quiet InstallAllUsers=0 Include_launcher=0 Include_test=0 SimpleInstall=1 TargetDir=`"$localPythonDir`"" -Wait -PassThru
+    
+    if ($process.ExitCode -ne 0) {
+        throw "Python installer failed with exit code $($process.ExitCode)."
     }
 
+    $localExe = Join-Path $localPythonDir "python.exe"
+    if (-not (Test-Path $localExe)) {
+        throw "Local Python installation failed. Missing: $localExe"
+    }
+
+    # Ensure tools path is correct for the rest of the script (though the exe is now at the root of .python312)
     Write-Host "Local Python installed successfully."
 }
 

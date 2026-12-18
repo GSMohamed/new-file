@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 import base64
 import threading
 import time
@@ -684,164 +685,248 @@ def render_premium_loader(step_name: str, current_step: int, total_steps: int):
 
 
 # ============================================
-# PREMIUM LOGIN PAGE UI - WORLD CLASS DESIGN
+# TOP NAVIGATION BAR
 # ============================================
 
-def render_login_page():
+def render_top_navbar(
+    page_keys: list,
+    page_labels: list,
+    page_icons: list,
+    active_key: str,
+    current_user: dict,
+    current_role: str,
+    date_str: str,
+) -> str:
     """
-    Renders a world-class premium login interface with cinematic animations.
-    Returns (email, password, submit_clicked) tuple.
+    Renders a fixed top navigation bar with logo, nav links, and user pill.
+    Returns the key of the clicked nav item (via JS -> Streamlit component hack)
+    using st.session_state 'main_nav_key'.
     """
-    
-    # Premium CSS for login page styling (matched to mockup)
-    login_css = """<style>
-/* ========== LOGIN CARD ANIMATIONS ========== */
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-}
+    # Build nav items HTML
+    nav_items_html = ""
+    for key, label, icon in zip(page_keys, page_labels, page_icons):
+        is_active = key == active_key
+        active_cls = " active" if is_active else ""
+        nav_items_html += f"""
+        <a class="navbar-link{active_cls}" onclick="setPage('{key}')" href="#" id="nav-{key}">
+            <span class="navbar-link-icon">{icon}</span>
+            <span class="navbar-link-label">{label}</span>
+        </a>"""
 
-@keyframes shimmer {
-    0% { background-position: -200% center; }
-    100% { background-position: 200% center; }
-}
+    # User initials
+    display_name = current_user.get('display_name', 'User')
+    initials = "".join([w[0].upper() for w in display_name.split()[:2]])
 
-/* ========== LOGIN CARD GLASSMORPHISM ========== */
-.login-card-v2 {
-    background: rgba(10, 10, 30, 0.9);
-    backdrop-filter: blur(30px);
-    border: 1px solid rgba(99, 102, 241, 0.5);
-    border-radius: 28px;
-    padding: 40px;
-    max-width: 450px;
-    margin: 20px auto;
-    animation: pulse-glow 4s ease-in-out infinite;
-    position: relative;
-}
+    navbar_html = f"""
+    <div class="dde-top-navbar" id="dde-navbar">
+        <!-- Logo -->
+        <div class="navbar-logo">
+            <div class="navbar-logo-icon">AI</div>
+            <div class="navbar-logo-text">
+                <span class="navbar-logo-title">DDE V2</span>
+                <span class="navbar-logo-sub">Data Decision Engine</span>
+            </div>
+        </div>
 
-.login-card-v2::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #8b5cf6, #3b82f6);
-    background-size: 200% 100%;
-    animation: shimmer 3s linear infinite;
-    border-radius: 28px 28px 0 0;
-}
+        <!-- Nav Links -->
+        <nav class="navbar-links">
+            {nav_items_html}
+        </nav>
 
-.login-logo-v2 {
-    text-align: center;
-    margin-bottom: 25px;
-}
+        <!-- Right Section -->
+        <div class="navbar-right">
+            <div class="navbar-date-badge">📅 {date_str}</div>
+            <div class="navbar-user-pill">
+                <div class="navbar-user-avatar">{initials}</div>
+                <div>
+                    <div class="navbar-user-name">{display_name}</div>
+                    <div class="navbar-user-role">{current_role.title()}</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-.login-logo-v2 img {
-    width: 90px;
-    height: 90px;
-    animation: float 4s ease-in-out infinite;
-    filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.7));
-}
+    <!-- Spacer to push content below fixed navbar -->
+    <div class="navbar-spacer"></div>
 
-.login-title-v2 {
-    text-align: center;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmer 4s linear infinite;
-    margin-bottom: 8px;
-}
+    <script>
+    function setPage(pageKey) {{
+        // Write key into a hidden Streamlit text input then trigger change
+        var inputs = window.parent.document.querySelectorAll('input[data-testid="stTextInput"]');
+        for (var i = 0; i < inputs.length; i++) {{
+            if (inputs[i].id && inputs[i].id.includes('navbar_page_selector')) {{
+                var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                nativeInputValueSetter.call(inputs[i], pageKey);
+                inputs[i].dispatchEvent(new Event('input', {{ bubbles: true }}));
+                break;
+            }}
+        }}
+    }}
+    </script>
+    """
+    st.markdown(navbar_html, unsafe_allow_html=True)
 
-.login-subtitle-v2 {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 0.85rem;
-    margin-bottom: 25px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
 
-.role-pills-v2 {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-}
+# ============================================
+# HERO / WELCOME SECTION
+# ============================================
 
-.role-pill-v2 {
-    background: rgba(59, 130, 246, 0.15);
-    border: 1px solid rgba(59, 130, 246, 0.4);
-    color: #e2e8f0;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
+def render_hero_section(
+    display_name: str,
+    current_role: str,
+    has_data: bool = False,
+    row_count: int = 0,
+    col_count: int = 0,
+    lang: str = "en",
+) -> None:
+    """
+    Renders the premium hero welcome section with stat chips.
+    """
+    greeting = "مرحباً بك" if lang == "ar" else "Welcome back,"
+    subtitle_text = (
+        "منصة الذكاء الاصطناعي لتحليل البيانات وصنع القرار" if lang == "ar"
+        else "Your Autonomous Business Intelligence Platform"
+    )
 
-.login-divider-v2 {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
-    margin: 20px 0;
-}
+    # Build stat chips
+    chips_html = ""
+    if has_data:
+        chips_html += f"""
+        <div class="hero-stat-chip">
+            <span class="chip-icon">📊</span>
+            <span class="chip-value">{row_count:,}</span>
+            <span>rows loaded</span>
+        </div>
+        <div class="hero-stat-chip">
+            <span class="chip-icon">📋</span>
+            <span class="chip-value">{col_count}</span>
+            <span>columns</span>
+        </div>"""
+    else:
+        chips_html += """
+        <div class="hero-stat-chip">
+            <span class="chip-icon">⚡</span>
+            <span>No data loaded yet — upload to start</span>
+        </div>"""
 
-.login-footer-v2 {
-    text-align: center;
-    color: #64748b;
-    font-size: 0.7rem;
-    margin-top: 20px;
-}
+    hero_html = f"""
+    <div class="hero-section">
+        <div class="hero-greeting">{greeting}</div>
+        <div class="hero-name"><span>{display_name.upper()}</span></div>
+        <div class="hero-subtitle">{subtitle_text}</div>
+        <div class="hero-stats">{chips_html}</div>
+    </div>
+    """
+    st.markdown(hero_html, unsafe_allow_html=True)
 
-.login-footer-v2 span {
-    color: #8b5cf6;
-}
-</style>"""
-    
-    st.markdown(login_css, unsafe_allow_html=True)
-    
-    # Centered login card
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        # Visual Header Card
+
+# ============================================
+# PREMIUM LOGIN PAGE UI - WORLD CLASS DESIGN (V3)
+# ============================================
+
+def render_login_page(
+    authenticate_sso_fn=None,
+    login_user_fn=None,
+    log_action_fn=None,
+    track_event_fn=None,
+    get_login_guard_fn=None,
+    authenticate_fn=None,
+    is_sso_enforced_fn=None,
+    get_lock_state_fn=None,
+    analytics_session_id: str = "",
+):
+    """
+    Renders a world-class premium full-page login interface (V3).
+    All login logic (password + SSO) is handled here in one place.
+    Returns (email, password, submit_clicked, sso_token, sso_submit_clicked) tuple.
+    """
+
+    # Background ambient layer (full page)
+    st.markdown("""
+    <div class="login-fullscreen">
+        <div class="login-grid"></div>
+        <div class="login-aurora"></div>
+        <div class="login-scanline"></div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Center the card
+    _, col, _ = st.columns([1, 1.4, 1])
+    with col:
+        # ── Logo & Title ──
         st.markdown("""
-        <div class="login-card-v2">
-            <div class="login-logo-v2">
-                <div class="ai-badge">AI</div>
+        <div class="login-card">
+            <div class="login-logo-wrap">
+                <div class="login-logo-icon">
+                    AI
+                    <div class="login-logo-ring"></div>
+                </div>
+                <div class="login-title">DATA DECISION ENGINE</div>
+                <div class="login-subtitle">Autonomous Business Intelligence · V2</div>
             </div>
-            <div class="login-title-v2">DATA DECISION ENGINE</div>
-            <div class="login-subtitle-v2">Autonomous Business Intelligence Platform</div>
-            <div class="role-pills-v2">
-                <span class="role-pill-v2">Enterprise</span>
-                <span class="role-pill-v2">Analytics</span>
-                <span class="role-pill-v2">AI Hub</span>
+
+            <div class="login-pills">
+                <span class="login-pill">🏢 Enterprise</span>
+                <span class="login-pill">📊 Analytics</span>
+                <span class="login-pill">🤖 AI Hub</span>
+                <span class="login-pill">🔒 Secure</span>
             </div>
-            <div class="login-divider-v2"></div>
-            <div class="login-footer-v2">
-                Powered by Advanced Intelligence • Version 2.0
+
+            <div class="login-divider">
+                <div class="login-divider-line"></div>
+                <span class="login-divider-text">Sign in to continue</span>
+                <div class="login-divider-line"></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
-        
-        st.markdown("<br>", unsafe_allow_html=True)
-        
-        # Login Form Title
+
+        # ── Form Inputs ──
+        email = st.text_input(
+            "📧 Email Address",
+            placeholder="you@platform.com",
+            key="login_email",
+        )
+        password = st.text_input(
+            "🔑 Password",
+            type="password",
+            placeholder="••••••••",
+            key="login_password",
+        )
+        submit = st.button(
+            "🚀 Sign In",
+            use_container_width=True,
+            type="primary",
+            key="login_submit_btn",
+        )
+
+        # ── SSO Section ──
         st.markdown("""
-        <div style="text-align: center; margin-bottom: 20px;">
-            <h3 style="color: #e2e8f0; margin: 0;">🔐 تسجيل الدخول | Sign In</h3>
+        <div class="login-divider" style="margin: 1rem 0;">
+            <div class="login-divider-line"></div>
+            <span class="login-divider-text">or Enterprise SSO</span>
+            <div class="login-divider-line"></div>
         </div>
         """, unsafe_allow_html=True)
-        
-        # Form inputs
-        email = st.text_input("📧 Email", placeholder="user@platform.com", key="login_email")
-        password = st.text_input("🔑 Password", type="password", placeholder="••••••••", key="login_password")
-        
-        submit = st.button("🚀 الدخول | Sign In", use_container_width=True, type="primary")
-        
-        # Demo accounts helper
-        with st.expander("📋 Demo Accounts"):
+
+        sso_token = ""
+        sso_submit = False
+        with st.expander("🔐 Sign in with SSO (OIDC / JWT)", expanded=False):
+            st.caption("Paste your enterprise identity token from your IdP.")
+            sso_token = st.text_area(
+                "SSO Token",
+                key="login_sso_token",
+                height=90,
+                placeholder="eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+                label_visibility="collapsed",
+            )
+            sso_submit = st.button(
+                "🔐 Authenticate with SSO",
+                key="sso_signin_btn",
+                use_container_width=True,
+            )
+
+        # ── Demo Accounts ──
+        with st.expander("📋 Demo Accounts", expanded=False):
             st.markdown("""
             | Role | Email | Password |
             |------|-------|----------|
@@ -851,9 +936,221 @@ def render_login_page():
             | 🎓 Student | `student1@platform.com` | `learn123` |
             | 🛠️ Engineer | `engineer1@platform.com` | `engineer123` |
             """)
+
+        # ── Footer ──
+        st.markdown("""
+        <div class="login-footer">
+            <div class="login-footer-text">
+                Protected by enterprise-grade security •
+                <span>Data Decision Engine V2</span> •
+                © 2025
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    return email, password, submit, sso_token, sso_submit
     
-    return email, password, submit
-    
+
+def render_login_page(
+    authenticate_sso_fn=None,
+    login_user_fn=None,
+    log_action_fn=None,
+    track_event_fn=None,
+    get_login_guard_fn=None,
+    authenticate_fn=None,
+    is_sso_enforced_fn=None,
+    get_lock_state_fn=None,
+    analytics_session_id: str = "",
+):
+    """
+    Renders a futuristic holographic login screen with matrix rain,
+    3D particle brain, glassmorphism card, and neon cyberpunk theme.
+    Returns (email, password, submit_clicked, sso_token, sso_submit_clicked) tuple.
+    """
+    # Inject canvases directly into parent DOM + CSS overlay
+    components.html(
+        """
+        <script>
+        (function(){
+            var d = window.parent.document;
+            // Create bg container
+            var bg = d.createElement('div');
+            bg.id = 'dde-login-bg';
+            bg.innerHTML = '<canvas id="dde-matrix-canvas"></canvas><canvas id="dde-particles-canvas"></canvas>';
+            d.body.appendChild(bg);
+
+            var mc = d.getElementById('dde-matrix-canvas');
+            var pc = d.getElementById('dde-particles-canvas');
+            var mctx = mc.getContext('2d');
+            var pctx = pc.getContext('2d');
+
+            // Matrix rain
+            var mW, mH, mCols, mDrops;
+            function mResize() {
+                mW = mc.width = window.innerWidth;
+                mH = mc.height = window.innerHeight;
+                mCols = Math.floor(mW / 14);
+                mDrops = [];
+                for (var i = 0; i < mCols; i++) mDrops[i] = Math.floor(Math.random() * mH / 20);
+            }
+            mResize();
+            window.addEventListener('resize', mResize);
+            var mChars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789<>/{}[]|&^%$#@!';
+            function mDraw() {
+                mctx.fillStyle = 'rgba(10,10,15,0.05)';
+                mctx.fillRect(0, 0, mW, mH);
+                mctx.font = '14px monospace';
+                for (var i = 0; i < mCols; i++) {
+                    var ch = mChars[Math.floor(Math.random() * mChars.length)];
+                    var grad = mctx.createLinearGradient(i*14, mDrops[i]*20, i*14, mDrops[i]*20-20);
+                    grad.addColorStop(0, 'rgba(0,180,255,0.8)');
+                    grad.addColorStop(0.6, 'rgba(0,255,180,0.3)');
+                    grad.addColorStop(1, 'rgba(0,180,255,0)');
+                    mctx.fillStyle = grad;
+                    mctx.fillText(ch, i*14, mDrops[i]*20);
+                    if (mDrops[i]*20 > mH && Math.random() > 0.975) mDrops[i] = 0;
+                    mDrops[i]++;
+                }
+                requestAnimationFrame(mDraw);
+            }
+            mDraw();
+
+            // 3D Brain particles
+            var pW, pH;
+            function pResize() { pW = pc.width = window.innerWidth; pH = pc.height = window.innerHeight; }
+            pResize();
+            window.addEventListener('resize', pResize);
+            var pts = [];
+            for (var i = 0; i < 260; i++) {
+                var t = Math.random() * Math.PI * 2, p = Math.acos(2*Math.random()-1);
+                var r = (100+Math.random()*50) * (0.7+0.3*Math.abs(Math.sin(p)*Math.cos(t)));
+                var x = r*Math.sin(p)*Math.cos(t), y = r*Math.cos(p)*0.8, z = r*Math.sin(p)*Math.sin(t)*0.7;
+                var f = Math.sin(t*2)*0.3; x += (x>0?f*12:-f*12);
+                pts.push({bx:x,by:y,bz:z,speed:0.002+Math.random()*0.004,phase:Math.random()*Math.PI*2});
+            }
+            var pt = 0;
+            function pDraw() {
+                pctx.clearRect(0,0,pW,pH); pt += 0.005;
+                var cx=pW/2,cy=pH/2+20,scale=1.5,focal=400;
+                var proj = [];
+                for (var i=0;i<pts.length;i++) {
+                    var o=pts[i];
+                    var xx=o.bx+Math.sin(pt*o.speed+o.phase)*4;
+                    var yy=o.by+Math.cos(pt*o.speed*0.7+o.phase*1.3)*4;
+                    var zz=o.bz+Math.sin(pt*o.speed*0.5+o.phase*0.9)*4;
+                    var f=focal/(focal+zz);
+                    proj.push({sx:cx+xx*scale*f,sy:cy+yy*scale*f,f:f,z:zz});
+                }
+                proj.sort(function(a,b){return a.z-b.z;});
+                for (var i=0;i<proj.length;i++) {
+                    var a=Math.min(1,Math.max(0.15,(proj[i].f-0.3)*1.5));
+                    var s=Math.max(1.5,proj[i].f*3.5);
+                    var g=pctx.createRadialGradient(proj[i].sx,proj[i].sy,0,proj[i].sx,proj[i].sy,s*4);
+                    g.addColorStop(0,'rgba(0,180,255,'+(a*0.6)+')');
+                    g.addColorStop(0.3,'rgba(150,0,255,'+(a*0.3)+')');
+                    g.addColorStop(1,'rgba(0,180,255,0)');
+                    pctx.fillStyle=g; pctx.beginPath(); pctx.arc(proj[i].sx,proj[i].sy,s*4,0,Math.PI*2); pctx.fill();
+                    pctx.fillStyle='rgba(180,230,255,'+(a*0.9)+')';
+                    pctx.beginPath(); pctx.arc(proj[i].sx,proj[i].sy,s*0.6,0,Math.PI*2); pctx.fill();
+                }
+                pctx.strokeStyle='rgba(0,180,255,0.04)'; pctx.lineWidth=0.5;
+                for (var i=0;i<proj.length;i+=3) for (var j=i+1;j<Math.min(i+5,proj.length);j++) {
+                    var dx=proj[i].sx-proj[j].sx,dy=proj[i].sy-proj[j].sy;
+                    if (Math.sqrt(dx*dx+dy*dy)<40) { pctx.beginPath(); pctx.moveTo(proj[i].sx,proj[i].sy); pctx.lineTo(proj[j].sx,proj[j].sy); pctx.stroke(); }
+                }
+                requestAnimationFrame(pDraw);
+            }
+            pDraw();
+        })();
+        </script>
+        <style>
+            #dde-login-bg { position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
+            #dde-matrix-canvas { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0.18; }
+            #dde-particles-canvas { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0.5; }
+        </style>
+        """,
+        height=0,
+        width=0,
+    )
+
+    # CSS to overlay Streamlit content on top of canvas
+    st.markdown(
+        """
+        <style>
+            header, footer, .stAppToolbar, #MainMenu, .stAppDeployButton, .st-emotion-cache-zq5wmm { display: none !important; }
+            .stApp { background: transparent !important; }
+            .block-container { padding-top: 0 !important; padding-bottom: 0 !important; max-width: none !important; margin: 0 !important; background: transparent !important; }
+            .main > div { display: flex !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
+            section[data-testid="stSidebar"] { display: none !important; }
+            .stTextInput label, .stTextInput label p { font-family:"Orbitron",sans-serif !important; font-size:0.6rem !important; letter-spacing:2px !important; color:rgba(255,255,255,0.3) !important; text-transform:uppercase !important; }
+            .stTextInput input { color:#fff !important; font-family:"Manrope",sans-serif !important; font-size:0.85rem !important; background:transparent !important; caret-color:#3b82f6 !important; }
+            .stTextInput > div { border:1px solid rgba(99,102,241,0.2) !important; border-radius:12px !important; background:rgba(255,255,255,0.03) !important; transition:all 0.3s ease !important; }
+            .stTextInput > div:hover { border-color:rgba(99,102,241,0.35) !important; }
+            .stTextInput > div:focus-within { border-color:rgba(59,130,246,0.5) !important; box-shadow:0 0 25px rgba(59,130,246,0.08) !important; }
+            .stTextInput input::placeholder { color:rgba(255,255,255,0.12) !important; font-weight:300 !important; }
+            .stButton button { font-family:"Orbitron",sans-serif !important; font-weight:700 !important; font-size:0.7rem !important; letter-spacing:3px !important; text-transform:uppercase !important; border:none !important; border-radius:12px !important; background:linear-gradient(135deg,rgba(59,130,246,0.8),rgba(139,92,246,0.8)) !important; color:#fff !important; transition:all 0.4s ease !important; height:44px !important; cursor:pointer !important; margin-top:2px !important; }
+            .stButton button:hover { transform:translateY(-2px) !important; box-shadow:0 10px 40px rgba(59,130,246,0.25) !important; }
+            .st-emotion-cache-1wmy9hl, .stVerticalBlock { gap:0.3rem !important; }
+            .row-widget { margin-top:0 !important; margin-bottom:0 !important; }
+            .st-emotion-cache-16idsys p { font-size:0.75rem !important; }
+            [data-testid="stExpander"] { margin-top:1rem !important; }
+            [data-testid="stExpander"] summary p { font-size:0.7rem !important; color:rgba(255,255,255,0.3) !important; }
+            .st-emotion-cache-1qg05tj { padding:0 !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Login card
+    st.markdown(
+        """
+        <div style="display:flex;justify-content:center;align-items:center;min-height:100vh;width:100%;position:relative;z-index:1;">
+        <div style="
+            width:100%;max-width:420px;
+            background:rgba(10,14,28,0.78);
+            backdrop-filter:blur(32px) saturate(160%);
+            -webkit-backdrop-filter:blur(32px) saturate(160%);
+            border-radius:24px;
+            padding:2.2rem 2rem 1.5rem;
+            border:1px solid rgba(99,102,241,0.25);
+            box-shadow:0 32px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.03),inset 0 1px 0 rgba(255,255,255,0.06),0 0 60px rgba(59,130,246,0.06);
+            position:relative;overflow:hidden;text-align:center;
+        ">
+        <div style="position:absolute;inset:-2px;border-radius:26px;padding:2px;background:linear-gradient(135deg,rgba(59,130,246,0.4),transparent 35%,transparent 65%,rgba(139,92,246,0.4));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;"></div>
+        <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;color:white;font-family:'Orbitron',sans-serif;margin:0 auto 0.4rem;animation:ddeFloat 6s ease-in-out infinite,ddePulse 3s ease-in-out infinite;position:relative;">
+            AI
+            <div style="position:absolute;inset:-4px;border-radius:20px;border:1px solid rgba(139,92,246,0.3);animation:ddePulse 3s ease-in-out infinite;"></div>
+        </div>
+        <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.1rem;letter-spacing:4px;text-transform:uppercase;background:linear-gradient(135deg,#60a5fa,#c084fc,#f472b6);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:ddeShimmer 4s linear infinite;margin-bottom:0.1rem;">DATA DECISION ENGINE</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.5rem;letter-spacing:3px;color:rgba(255,255,255,0.25);text-transform:uppercase;margin-bottom:1.2rem;">Autonomous Business Intelligence V2</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    email = st.text_input("Username", placeholder="you@platform.com", key="login_email")
+    password = st.text_input("Password", type="password", placeholder="••••••••", key="login_password")
+
+    # Remember & Forgot
+    cols = st.columns([1, 1])
+    with cols[0]:
+        st.markdown('<div style="display:flex;align-items:center;gap:6px;margin:4px 0;"><input type="checkbox" checked style="width:14px;height:14px;accent-color:#8b5cf6;cursor:pointer;"><span style="font-size:0.72rem;color:rgba(255,255,255,0.35);">Remember</span></div>', unsafe_allow_html=True)
+    with cols[1]:
+        st.markdown('<div style="text-align:right;margin:4px 0;font-size:0.72rem;"><a href="#" style="color:rgba(255,255,255,0.3);text-decoration:none;">Forgot access?</a></div>', unsafe_allow_html=True)
+
+    submit = st.button("Authenticate", use_container_width=True, type="primary", key="login_submit_btn")
+
+    st.markdown('<div style="text-align:center;margin-top:0.8rem;font-size:0.72rem;"><span style="color:rgba(255,255,255,0.2);">No account?</span> <a href="#" style="color:rgba(59,130,246,0.5);text-decoration:none;">Request Access</a></div>', unsafe_allow_html=True)
+
+    st.markdown('</div></div>', unsafe_allow_html=True)
+
+    # Demo accounts only (no SSO)
+    sso_token = ""
+    sso_submit = False
+    with st.expander("Demo Accounts", expanded=False):
+        st.markdown("| Role | Email | Password |\n|------|-------|----------|\n| Manager | `manager1@platform.com` | `manager123` |\n| Analyst | `analyst1@platform.com` | `analyst123` |\n| Employee | `employee1@platform.com` | `employee123` |\n| Student | `student1@platform.com` | `learn123` |\n| Engineer | `engineer1@platform.com` | `engineer123` |")
+
+    return email, password, submit, sso_token, sso_submit
+
 
 # ============================================
 # FLOATING AI NEXUS (CONTEXT ASSISTANT)

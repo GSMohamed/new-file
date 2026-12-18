@@ -7,6 +7,7 @@ Core Philosophy: Minimum Intervention + Maximum Understanding = Trustworthy Data
 import os
 import json
 import secrets
+import html
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 
@@ -126,14 +127,12 @@ st.set_page_config(
     page_title="Data Decision Engine V2",
     page_icon="🚀",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 # --- CRITICAL: Immediate Session State Initialization ---
 if 'theme' not in st.session_state:
     st.session_state['theme'] = 'dark'
-else:
-    st.session_state['theme'] = 'dark' # Only Dark Mode
 
 # ============================================
 # DESIGN SYSTEM — Single Source (assets/style.css)
@@ -143,6 +142,72 @@ try:
         st.markdown(f"<style>{_css_file.read()}</style>", unsafe_allow_html=True)
 except FileNotFoundError:
     pass
+
+
+def inject_runtime_theme(theme_name: str):
+    """Apply runtime theme tokens after the base stylesheet."""
+    dark_css = """
+    :root {
+        --bg-void: #050816 !important;
+        --bg-primary: #0a0f1e !important;
+        --bg-secondary: #0d1322 !important;
+        --bg-surface: #111827 !important;
+        --bg-elevated: #151d32 !important;
+        --bg-glass: rgba(17, 24, 39, 0.78) !important;
+        --bg-glass-hover: rgba(21, 29, 50, 0.90) !important;
+        --bg-card: rgba(15, 23, 42, 0.84) !important;
+        --text-primary: #f8fafc !important;
+        --text-secondary: #cbd5e1 !important;
+        --text-muted: #94a3b8 !important;
+        --text-inverse: #07111f !important;
+        --border-subtle: rgba(99, 102, 241, 0.16) !important;
+        --border-glass: rgba(125, 140, 255, 0.28) !important;
+        --border-active: rgba(59, 130, 246, 0.72) !important;
+        --panel-shadow: 0 20px 60px rgba(0, 0, 0, 0.38) !important;
+    }
+    .stApp {
+        background:
+            linear-gradient(180deg, rgba(59,130,246,0.06), transparent 32rem),
+            radial-gradient(ellipse at 12% 0%, rgba(6,182,212,0.10), transparent 42rem),
+            radial-gradient(ellipse at 88% 6%, rgba(236,72,153,0.08), transparent 36rem),
+            var(--bg-void) !important;
+    }
+    """
+    light_css = """
+    :root {
+        --bg-void: #f6f8fb !important;
+        --bg-primary: #ffffff !important;
+        --bg-secondary: #eef4ff !important;
+        --bg-surface: #ffffff !important;
+        --bg-elevated: #ffffff !important;
+        --bg-glass: rgba(255, 255, 255, 0.88) !important;
+        --bg-glass-hover: rgba(248, 250, 252, 0.98) !important;
+        --bg-card: rgba(255, 255, 255, 0.92) !important;
+        --text-primary: #0f172a !important;
+        --text-secondary: #334155 !important;
+        --text-muted: #64748b !important;
+        --text-inverse: #ffffff !important;
+        --border-subtle: rgba(37, 99, 235, 0.13) !important;
+        --border-glass: rgba(37, 99, 235, 0.20) !important;
+        --border-active: rgba(37, 99, 235, 0.58) !important;
+        --panel-shadow: 0 20px 50px rgba(15, 23, 42, 0.10) !important;
+    }
+    .stApp {
+        background:
+            linear-gradient(180deg, rgba(37,99,235,0.07), transparent 30rem),
+            radial-gradient(ellipse at 10% 0%, rgba(6,182,212,0.12), transparent 40rem),
+            radial-gradient(ellipse at 90% 5%, rgba(236,72,153,0.08), transparent 34rem),
+            var(--bg-void) !important;
+    }
+    """
+    st.markdown(
+        f"<style>{light_css if theme_name == 'light' else dark_css}</style>"
+        f"<div class='dde-theme-marker dde-theme-{theme_name}'></div>",
+        unsafe_allow_html=True,
+    )
+
+
+inject_runtime_theme(st.session_state.get("theme", "dark"))
 
 
 
@@ -206,12 +271,18 @@ init_auth_state()
 
 if not is_authenticated():
     # Show Login Page
-    email, password, submit = render_login_page()
     sso_enforced = is_sso_enforced()
-    st.markdown("### Enterprise SSO")
-    st.caption("Paste enterprise ID token (OIDC/JWT) then sign in via SSO.")
-    sso_token = st.text_area("SSO Token", key="login_sso_token", height=100)
-    sso_submit = st.button("🔐 Sign in with SSO", key="sso_signin_btn", use_container_width=True)
+    email, password, submit, sso_token, sso_submit = render_login_page(
+        authenticate_sso_fn=authenticate_sso_token,
+        login_user_fn=login_user,
+        log_action_fn=log_action,
+        track_event_fn=track_product_event,
+        get_login_guard_fn=get_login_guard_state,
+        authenticate_fn=authenticate,
+        is_sso_enforced_fn=is_sso_enforced,
+        get_lock_state_fn=None,
+        analytics_session_id=st.session_state.get('analytics_session_id', '')
+    )
     
     if submit:
         normalized_email = (email or "").strip().lower()
@@ -346,29 +417,93 @@ lang = st.session_state.get('language', 'en')
 if st.session_state['api_key']:
     ai_config.initialize(st.session_state['api_key'])
 
-# Main Title — Premium Header (Matching Mockup Design)
-_display_name = current_user.get('display_name', 'User').upper()
-_today_date = datetime.now().strftime("%b %d, %Y")
-st.markdown(f"""
-<div class="welcome-header" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.5rem;">
-    <div>
-        <div style="font-size:1.6rem; font-weight:800; color:#f1f5f9; letter-spacing:-0.02em; margin-bottom:0.25rem; font-family:'Sora','Cairo',sans-serif;">
-            WELCOME BACK, {_display_name}
+# ============================================
+# TOP NAVIGATION (replaces sidebar navigation)
+# ============================================
+page_key_map = {
+    "data_lab": ("page_pipeline", "caption_pipeline"),
+    "logic_engine": ("page_semantic", "caption_semantic"),
+    "insights_hub": ("page_dashboard", "caption_dashboard"),
+    "forecasting": ("page_forecasting", "caption_forecasting"),
+    "research_lab": ("page_research", "caption_research"),
+    "settings": ("page_settings", "caption_settings"),
+    "command_center": ("page_admin", "caption_admin"),
+}
+
+available_page_keys = [page_key for page_key in page_key_map if page_key in allowed_pages]
+if not available_page_keys:
+    available_page_keys = ["data_lab", "logic_engine", "insights_hub"]
+
+available_pages = [t(page_key_map[key][0], lang) for key in available_page_keys]
+available_captions = [t(page_key_map[key][1], lang) for key in available_page_keys]
+page_icons = {
+    "data_lab": "Data",
+    "logic_engine": "Logic",
+    "insights_hub": "Insights",
+    "forecasting": "Forecast",
+    "research_lab": "Research",
+    "settings": "Settings",
+    "command_center": "Control",
+}
+safe_user_name = html.escape(str(current_user.get("display_name", "User")))
+safe_role_name = html.escape(str((current_role or "user").title()))
+
+if "pending_nav" in st.session_state:
+    pending_title = st.session_state.pop("pending_nav")
+    if pending_title in available_pages:
+        st.session_state["main_nav_key"] = available_page_keys[available_pages.index(pending_title)]
+
+if st.session_state.get("main_nav_key") not in available_page_keys:
+    st.session_state["main_nav_key"] = available_page_keys[0]
+
+st.markdown(
+    f"""
+    <div class="dde-app-topbar">
+        <div class="dde-brand-lockup">
+            <div class="dde-brand-mark">AI</div>
+            <div>
+                <div class="dde-brand-title">Data Decision Engine</div>
+                <div class="dde-brand-subtitle">Autonomous BI Workspace</div>
+            </div>
         </div>
-        <p style="margin:0; font-size:0.85rem; color:#64748b; font-family:'Manrope',sans-serif;">
-            {t('app_subtitle', lang)}
-        </p>
+        <div class="dde-user-chip">
+            <span>{safe_user_name}</span>
+            <strong>{safe_role_name}</strong>
+        </div>
     </div>
-    <div style="display:flex; align-items:center; gap:0.75rem;">
-        <div style="background:rgba(15,22,41,0.6); border:1px solid rgba(99,102,241,0.15);
-                    border-radius:9999px; padding:0.4rem 0.85rem; font-size:0.8rem; color:#94a3b8;">
-            {_today_date}
-        </div>
-        <div style="background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.3);
-                    border-radius:9999px; padding:0.35rem 0.85rem; font-size:0.78rem; color:#94a3b8;">
-            👤 {current_user.get('display_name', 'User')}
-            <span style="color:#3b82f6; font-weight:600;">· {current_role.title()}</span>
-        </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+selected_page_key = st.radio(
+    "Navigation",
+    available_page_keys,
+    format_func=lambda key: f"{page_icons.get(key, key)} - {t(page_key_map[key][0], lang)}",
+    horizontal=True,
+    key="main_nav_key",
+    label_visibility="collapsed",
+)
+page = t(page_key_map[selected_page_key][0], lang)
+page_caption = t(page_key_map[selected_page_key][1], lang)
+safe_app_title = html.escape(str(t("app_title", lang)))
+safe_app_subtitle = html.escape(str(t("app_subtitle", lang)))
+safe_page_caption = html.escape(str(page_caption))
+
+# Main Title — Premium Header
+st.markdown(f"""
+<div class="dde-page-hero">
+    <div>
+        <h1>
+            {safe_app_title}
+        </h1>
+        <p>
+            {safe_app_subtitle}
+        </p>
+        <span>{safe_page_caption}</span>
+    </div>
+    <div class="dde-page-chip">
+        <span>{safe_user_name}</span>
+        <strong>{safe_role_name}</strong>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -677,7 +812,6 @@ def _get_dashboard_render_df(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-
 def _collect_platform_health_snapshot() -> dict:
     """Collect unified platform health snapshot."""
     snapshot: dict = {
@@ -735,7 +869,6 @@ def _collect_platform_health_snapshot() -> dict:
     }
     return snapshot
 
-
 _poll_perf_extract_job()
 if st.session_state.get("cleaned_data") is not None:
     _start_perf_extract_async(
@@ -744,21 +877,16 @@ if st.session_state.get("cleaned_data") is not None:
         force=False,
     )
 
-# Sidebar
-with st.sidebar:
-    # Premium Branded Header — AI Logo (Matching Mockup)
+# Top control center
+with st.expander("Control Center", expanded=False):
+    # Premium Branded Header
     st.markdown("""
-    <div style="text-align:center; padding:0.75rem 0 1rem;">
-        <div style="display:inline-flex; align-items:center; justify-content:center;
-                    width:52px; height:52px; border-radius:16px;
-                    background:linear-gradient(135deg,#8b5cf6 0%,#3b82f6 50%,#06b6d4 100%);
-                    box-shadow:0 4px 20px rgba(139,92,246,0.4), 0 0 30px rgba(59,130,246,0.15);
-                    margin-bottom:0.6rem;">
-            <span style="font-size:1.1rem; font-weight:900; color:white; font-family:'Sora',sans-serif; letter-spacing:-0.02em;">AI</span>
+    <div class="dde-control-card">
+        <div class="dde-mini-mark">DDE</div>
+        <div>
+            <div class="dde-mini-title">DDE V2</div>
+            <div class="dde-mini-subtitle">Workspace controls</div>
         </div>
-        <div style="font-size:1.1rem; font-weight:700; color:#f1f5f9;
-                    letter-spacing:-0.01em; font-family:'Sora',sans-serif;">DDE V2</div>
-        <div style="font-size:0.68rem; color:#64748b; margin-top:3px; letter-spacing:0.03em;">Data Decision Engine</div>
     </div>
     """, unsafe_allow_html=True)
     
@@ -777,11 +905,22 @@ with st.sidebar:
     selected_lang = lang_options[lang_labels.index(selected_lang_label)]
     
     st.write("---")
-    st.caption("🌙 الوضع الغامق مفعل (Dark Mode active)")
-    st.session_state['theme'] = 'dark'
+    theme_options = {"dark": "Dark glow", "light": "Light clarity"}
+    selected_theme = st.radio(
+        "Theme",
+        options=list(theme_options.keys()),
+        format_func=lambda key: theme_options[key],
+        index=list(theme_options.keys()).index(st.session_state.get("theme", "dark")),
+        horizontal=True,
+        key="theme_mode_selector",
+        label_visibility="collapsed",
+    )
     
     if selected_lang != st.session_state['language']:
         st.session_state['language'] = selected_lang
+        st.rerun()
+    if selected_theme and selected_theme != st.session_state.get("theme"):
+        st.session_state["theme"] = selected_theme
         st.rerun()
 
     # --- Startup Checks ---
@@ -1027,66 +1166,18 @@ with st.sidebar:
 
     st.divider()
     
-    # ============================================
-    # ROLE-BASED NAVIGATION
-    # ============================================
-    
-    # --- Navigation Sync Logic (Fixes StreamlitAPIException) ---
-    if 'pending_nav' in st.session_state:
-        st.session_state['main_nav'] = st.session_state.pop('pending_nav')
-        
-    # Map internal page keys to i18n keys
-    page_key_map = {
-        "data_lab": ("page_pipeline", "caption_pipeline"),
-        "logic_engine": ("page_semantic", "caption_semantic"),
-        "insights_hub": ("page_dashboard", "caption_dashboard"),
-        "forecasting": ("page_forecasting", "caption_forecasting"),
-        "research_lab": ("page_research", "caption_research"),
-        "settings": ("page_settings", "caption_settings"),
-        "command_center": ("page_admin", "caption_admin"),
-    }
-    
-    # Filter pages based on role
-    available_pages = []
-    available_captions = []
-    available_page_keys = []
-    
-    # SPECIAL RULE: Hide Command Center from Analysts (User Request)
-    # Only 'tech_engineer' should see Command Center in the list (and maybe Admin if we had one)
-    # The 'permissions' in auth.py control "allowed_pages", so we just trust allowed_pages.
-    # Note: We must ensure auth.py removed 'command_center' from 'analyst' allowed_pages.
-    
-    for page_key, (title_key, caption_key) in page_key_map.items():
-        if page_key in allowed_pages:
-            available_pages.append(t(title_key, lang))
-            available_captions.append(t(caption_key, lang))
-            available_page_keys.append(page_key)
-    
-    # Fallback
-    if not available_pages:
-        available_pages = [t("page_pipeline", lang), t("page_semantic", lang), t("page_dashboard", lang)]
-        available_captions = [t("caption_pipeline", lang), t("caption_semantic", lang), t("caption_dashboard", lang)]
-        available_page_keys = ["data_lab", "logic_engine", "insights_hub"]
-    
-    page = st.radio(
-        t("navigation", lang),
-        available_pages,
-        captions=available_captions,
-        key="main_nav"
-    )
-    
+    st.caption("Navigation moved to the top of the page for a cleaner workspace.")
     st.divider()
     
     # --- User & Logout Section ---
     st.markdown(f"""
-    <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); 
-                border-radius: 12px; padding: 12px; margin-bottom: 10px;">
-        <div style="font-weight: 600; color: #e2e8f0;">👤 {current_user.get('display_name', 'User')}</div>
-        <div style="font-size: 0.8rem; color: #94a3b8;">{current_role.title()} • {get_role_description(current_role)}</div>
+    <div class="dde-account-panel">
+        <div class="dde-account-name">{safe_user_name}</div>
+        <div class="dde-account-meta">{safe_role_name} · {html.escape(str(get_role_description(current_role)))}</div>
     </div>
     """, unsafe_allow_html=True)
     
-    if st.button("🚪 تسجيل الخروج | Logout", use_container_width=True):
+    if st.button("Logout", use_container_width=True):
         logout_user()
         st.rerun()
     
@@ -1111,7 +1202,7 @@ with st.sidebar:
     # ============================================
     # PROJECT MANAGEMENT SECTION
     # ============================================
-    st.subheader("📁 Projects")
+    st.subheader("Projects")
     
     user_email = current_user.get('email', 'guest@platform.com')
     

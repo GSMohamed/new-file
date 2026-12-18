@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 import numpy as np
 from sklearn.impute import KNNImputer
 from sklearn.ensemble import IsolationForest
@@ -44,12 +44,10 @@ class DataCleaner:
         start_mem = df.memory_usage().sum() / 1024**2
         
         for col in df.columns:
-            col_type = df[col].dtype
-            
-            if col_type != object and not pd.api.types.is_datetime64_any_dtype(df[col]):
+            if pd.api.types.is_numeric_dtype(df[col]):
                 c_min = df[col].min()
                 c_max = df[col].max()
-                if str(col_type)[:3] == 'int':
+                if pd.api.types.is_integer_dtype(df[col]):
                     if c_min > np.iinfo(np.int8).min and c_max < np.iinfo(np.int8).max:
                         df[col] = df[col].astype(np.int8)
                     elif c_min > np.iinfo(np.int16).min and c_max < np.iinfo(np.int16).max:
@@ -65,11 +63,10 @@ class DataCleaner:
                         df[col] = df[col].astype(np.float32)
                     else:
                         df[col] = df[col].astype(np.float64)
-            else:
-                if col_type == object:
-                    # Optimize strings if they have low cardinality
-                    if df[col].nunique() / len(df) < 0.5:
-                         df[col] = df[col].astype('category')
+            elif pd.api.types.is_object_dtype(df[col]) or pd.api.types.is_string_dtype(df[col]):
+                # Optimize strings if they have low cardinality
+                if df[col].nunique() / len(df) < 0.5:
+                     df[col] = df[col].astype('category')
 
         end_mem = df.memory_usage().sum() / 1024**2
         return df
@@ -233,7 +230,7 @@ class DataCleaner:
                 except:
                     pass
 
-            if df[col].dtype == 'object':
+            if pd.api.types.is_object_dtype(df[col]) or pd.api.types.is_string_dtype(df[col]):
                 sample = df[col].dropna().astype(str).head(100)
                 if sample.empty:
                     continue
@@ -254,8 +251,13 @@ class DataCleaner:
                         pass
 
                 # Fallback numeric parsing for currency-like/object numeric columns.
-                if sample.str.contains(r'^[\s$%,\.\d\-\+]+$', regex=True, na=False).mean() > 0.6:
-                    df[col] = pd.to_numeric(df[col].astype(str).str.replace(r'[^\d\.\-]', '', regex=True), errors='coerce')
+                # Allow k, m, b suffixes
+                if sample.str.contains(r'^[\s$%,\.\d\-\+kmbKMB]+$', regex=True, na=False).mean() > 0.6:
+                    cleaned = df[col].astype(str).str.replace(r'[^\d\.\-kmbKMB]', '', regex=True)
+                    cleaned = cleaned.str.replace(r'[kK]', 'e3', regex=True)
+                    cleaned = cleaned.str.replace(r'[mM]', 'e6', regex=True)
+                    cleaned = cleaned.str.replace(r'[bB]', 'e9', regex=True)
+                    df[col] = pd.to_numeric(cleaned, errors='coerce')
                     converted_cols.append(col)
 
         if converted_cols or pil_id_cols:
